@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ClarityAI — Dashboard</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);min-height:100vh;display:flex;}
+
+    /* SIDEBAR */
+    .sidebar{width:270px;flex-shrink:0;background:rgba(255,255,255,0.03);border-right:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;padding:20px 14px;}
+    .logo{display:flex;align-items:center;gap:10px;padding:8px;margin-bottom:20px;}
+    .logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#a78bfa,#60a5fa);display:flex;align-items:center;justify-content:center;font-size:18px;}
+    .logo-text{font-size:18px;font-weight:700;color:#fff;}
+    .new-btn{width:100%;padding:11px;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#2563eb);border:none;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:16px;}
+    .new-btn:hover{opacity:0.88;}
+    .sidebar-label{font-size:10px;color:rgba(255,255,255,0.3);font-weight:700;letter-spacing:1.2px;margin-bottom:8px;padding:0 8px;}
+    .conv-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:3px;margin-bottom:12px;}
+    .conv-item{padding:10px 12px;border-radius:8px;cursor:pointer;transition:background 0.2s;}
+    .conv-item:hover,.conv-item.active{background:rgba(167,139,250,0.1);}
+    .conv-title{font-size:13px;color:rgba(255,255,255,0.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .conv-meta{display:flex;align-items:center;gap:8px;margin-top:3px;}
+    .conv-score{font-size:11px;color:#a78bfa;}
+    .intent-badge{font-size:10px;padding:1px 7px;border-radius:10px;font-weight:500;}
+    .intent-CAREER{background:rgba(96,165,250,0.15);color:#60a5fa;}
+    .intent-CONFUSED{background:rgba(251,146,60,0.15);color:#fb923c;}
+    .intent-PURPOSE{background:rgba(167,139,250,0.15);color:#a78bfa;}
+    .intent-STUCK{background:rgba(239,68,68,0.15);color:#f87171;}
+    .intent-GENERAL{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.4);}
+    .sidebar-bottom{border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;}
+    .user-row{display:flex;align-items:center;gap:10px;padding:8px;}
+    .u-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#2563eb);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;flex-shrink:0;}
+    .u-name{font-size:13px;color:#fff;font-weight:600;}
+    .u-plan{font-size:11px;color:rgba(255,255,255,0.35);}
+    .logout-btn{width:100%;padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.4);font-size:13px;cursor:pointer;margin-top:6px;}
+    .logout-btn:hover{border-color:rgba(239,68,68,0.4);color:#fca5a5;}
+
+    /* MAIN */
+    .main{flex:1;display:flex;flex-direction:column;min-width:0;}
+
+    /* TOPBAR */
+    .topbar{padding:14px 22px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+    .topbar-left{display:flex;align-items:center;gap:10px;}
+    .topbar-title{font-size:15px;font-weight:600;color:#fff;}
+    .mode-badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;}
+    .mode-CAREER{background:rgba(96,165,250,0.15);color:#60a5fa;border:1px solid rgba(96,165,250,0.25);}
+    .mode-CONFUSED{background:rgba(251,146,60,0.15);color:#fb923c;border:1px solid rgba(251,146,60,0.25);}
+    .mode-PURPOSE{background:rgba(167,139,250,0.15);color:#a78bfa;border:1px solid rgba(167,139,250,0.25);}
+    .mode-STUCK{background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.25);}
+    .mode-GENERAL{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.1);}
+    .topbar-right{display:flex;align-items:center;gap:10px;}
+    .clarity-pill{display:flex;align-items:center;gap:7px;background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.25);padding:5px 13px;border-radius:20px;}
+    .c-label{font-size:11px;color:rgba(255,255,255,0.45);}
+    .c-val{font-size:14px;font-weight:700;color:#a78bfa;}
+    .ap-btn{padding:7px 14px;border-radius:8px;background:linear-gradient(135deg,#7c3aed,#2563eb);border:none;color:#fff;font-size:12px;font-weight:600;cursor:pointer;display:none;}
+    .ap-btn:hover{opacity:0.88;}
+
+    /* QUOTE BAR */
+    .quote-bar{padding:10px 22px;border-bottom:1px solid rgba(255,255,255,0.05);background:rgba(167,139,250,0.04);}
+    .quote-text{font-size:12px;color:rgba(255,255,255,0.35);font-style:italic;text-align:center;}
+
+    /* CHAT */
+    .chat-area{flex:1;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:16px;scrollbar-width:thin;scrollbar-color:rgba(167,139,250,0.3) transparent;}
+    .welcome{text-align:center;padding:40px 20px;}
+    .welcome-icon{font-size:48px;margin-bottom:16px;}
+    .welcome h2{font-size:22px;font-weight:700;color:#fff;margin-bottom:8px;}
+    .welcome p{font-size:14px;color:rgba(255,255,255,0.4);max-width:420px;margin:0 auto 28px;line-height:1.6;}
+    .mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:500px;margin:0 auto 20px;}
+    .mode-card{padding:14px 16px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);cursor:pointer;transition:all 0.2s;text-align:left;}
+    .mode-card:hover{background:rgba(167,139,250,0.1);border-color:rgba(167,139,250,0.3);}
+    .mode-card-icon{font-size:20px;margin-bottom:6px;}
+    .mode-card-title{font-size:13px;font-weight:600;color:#fff;margin-bottom:3px;}
+    .mode-card-desc{font-size:12px;color:rgba(255,255,255,0.4);line-height:1.4;}
+    .starter-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px;margin:0 auto;}
+    .starter{padding:8px 14px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);font-size:12px;cursor:pointer;transition:all 0.2s;}
+    .starter:hover{background:rgba(167,139,250,0.1);border-color:rgba(167,139,250,0.3);color:#a78bfa;}
+
+    /* MESSAGES */
+    .msg{display:flex;gap:10px;align-items:flex-start;animation:fadeUp 0.3s ease;}
+    .msg.user{flex-direction:row-reverse;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .av{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;}
+    .ai-av{background:linear-gradient(135deg,#a78bfa,#60a5fa);color:#fff;}
+    .user-av{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.8);}
+    .bub{max-width:72%;padding:12px 16px;font-size:14px;line-height:1.65;}
+    .ai-bub{background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.18);color:rgba(255,255,255,0.88);border-radius:4px 14px 14px 14px;}
+    .user-bub{background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border-radius:14px 4px 14px 14px;}
+    .typing-bub{display:flex;align-items:center;gap:5px;padding:12px 16px;background:rgba(167,139,250,0.08);border:1px solid rgba(167,139,250,0.15);border-radius:4px 14px 14px 14px;}
+    .dot{width:6px;height:6px;border-radius:50%;background:#a78bfa;animation:bounce 1.2s infinite;}
+    .dot:nth-child(2){animation-delay:.2s;}.dot:nth-child(3){animation-delay:.4s;}
+    @keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+    /* ROADMAP */
+    .roadmap-card{background:rgba(255,255,255,0.03);border:1px solid rgba(167,139,250,0.2);border-radius:16px;padding:20px;margin-top:8px;max-width:72%;}
+    .roadmap-title{font-size:15px;font-weight:700;color:#fff;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+    .roadmap-phases{display:flex;flex-direction:column;gap:10px;}
+    .rphase{border-radius:10px;overflow:hidden;}
+    .rphase-header{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+    .rphase-name{font-size:13px;font-weight:700;color:#fff;}
+    .rphase-dur{font-size:11px;color:rgba(255,255,255,0.5);}
+    .rphase-actions{padding:10px 14px;background:rgba(0,0,0,0.2);}
+    .rphase-action{font-size:12px;color:rgba(255,255,255,0.7);padding:3px 0;display:flex;align-items:flex-start;gap:6px;}
+    .rphase-action::before{content:'→';color:#a78bfa;flex-shrink:0;}
+    .phase-colors{background:}
+
+    /* INPUT */
+    .input-area{padding:14px 22px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:10px;align-items:flex-end;}
+    .input-wrap{flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:11px 16px;transition:border-color 0.2s;}
+    .input-wrap:focus-within{border-color:rgba(167,139,250,0.5);}
+    textarea{width:100%;background:transparent;border:none;color:#fff;font-size:14px;outline:none;font-family:inherit;resize:none;max-height:100px;line-height:1.5;}
+    textarea::placeholder{color:rgba(255,255,255,0.25);}
+    .send-btn{width:44px;height:44px;border-radius:11px;background:linear-gradient(135deg,#7c3aed,#2563eb);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity 0.2s,transform 0.1s;}
+    .send-btn:hover{opacity:0.85;}.send-btn:active{transform:scale(0.95);}
+    .send-btn:disabled{opacity:0.4;cursor:not-allowed;}
+    .send-btn svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;}
+
+    /* MODAL */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;}
+    .overlay.open{display:flex;}
+    .modal{background:linear-gradient(135deg,#1a1040,#0f1e3d);border:1px solid rgba(167,139,250,0.3);border-radius:20px;padding:30px;max-width:580px;width:100%;max-height:80vh;overflow-y:auto;}
+    .modal h3{font-size:18px;font-weight:700;color:#fff;margin-bottom:18px;}
+    .modal-body{font-size:13px;color:rgba(255,255,255,0.75);line-height:1.85;white-space:pre-wrap;}
+    .modal-close{margin-top:20px;padding:9px 22px;border-radius:9px;background:rgba(255,255,255,0.1);border:none;color:#fff;font-size:13px;cursor:pointer;}
+    .modal-close:hover{background:rgba(255,255,255,0.15);}
+    .limit-bar{background:rgba(239,68,68,0.1);border-top:1px solid rgba(239,68,68,0.2);padding:10px 22px;font-size:13px;color:#fca5a5;text-align:center;display:none;}
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">✦</div>
+    <span class="logo-text">ClarityAI</span>
+  </div>
+  <button class="new-btn" onclick="newChat()">＋ New Conversation</button>
+  <div class="sidebar-label">RECENT CHATS</div>
+  <div class="conv-list" id="convList"></div>
+  <div class="sidebar-bottom">
+    <div class="user-row">
+      <div class="u-avatar" id="uAvatar">G</div>
+      <div>
+        <div class="u-name" id="uName">Guest</div>
+        <div class="u-plan" id="uPlan">Free Plan</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="logout()">Sign Out</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title" id="topTitle">ClarityAI Coach</div>
+      <div class="mode-badge mode-GENERAL" id="modeBadge" style="display:none"></div>
+    </div>
+    <div class="topbar-right">
+      <div class="clarity-pill">
+        <span class="c-label">Clarity</span>
+        <span class="c-val" id="clarityVal">—</span>
+      </div>
+      <button class="ap-btn" id="apBtn" onclick="getActionPlan()">⚡ Action Plan</button>
+    </div>
+  </div>
+
+  <div class="quote-bar"><div class="quote-text" id="quoteText">Loading today's quote...</div></div>
+
+  <div class="chat-area" id="chatArea">
+    <div class="welcome" id="welcomeScreen">
+      <div class="welcome-icon">✦</div>
+      <h2>How can I help you today?</h2>
+      <p>I adapt to what you need — whether you're lost, seeking career direction, or looking for meaning. Just start talking.</p>
+      <div class="mode-cards">
+        <div class="mode-card" onclick="startWith('I feel confused and lost in life, I need help finding direction')">
+          <div class="mode-card-icon">🧭</div>
+          <div class="mode-card-title">I feel lost</div>
+          <div class="mode-card-desc">Find your direction and purpose</div>
+        </div>
+        <div class="mode-card" onclick="startWith('I need career guidance and a roadmap for my future')">
+          <div class="mode-card-icon">🚀</div>
+          <div class="mode-card-title">Career Guidance</div>
+          <div class="mode-card-desc">Get a personalized career roadmap</div>
+        </div>
+        <div class="mode-card" onclick="startWith('I feel stuck and unmotivated, I cant move forward')">
+          <div class="mode-card-icon">⚡</div>
+          <div class="mode-card-title">I feel stuck</div>
+          <div class="mode-card-desc">Break through what's holding you back</div>
+        </div>
+        <div class="mode-card" onclick="startWith('I want to find my purpose and meaning in life')">
+          <div class="mode-card-icon">🌟</div>
+          <div class="mode-card-title">Find My Purpose</div>
+          <div class="mode-card-desc">Discover your unique life mission</div>
+        </div>
+      </div>
+      <div class="starter-row">
+        <div class="starter" onclick="startWith(this.textContent)">I have skills but no direction</div>
+        <div class="starter" onclick="startWith(this.textContent)">Should I quit my job?</div>
+        <div class="starter" onclick="startWith(this.textContent)">I want to start a business</div>
+        <div class="starter" onclick="startWith(this.textContent)">I'm anxious about my future</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="limit-bar" id="limitBar">
+    You've reached the free limit. <a href="/" style="color:#a78bfa;text-decoration:none;">Sign up for Premium</a> to continue.
+  </div>
+
+  <div class="input-area">
+    <div class="input-wrap">
+      <textarea id="userInput" rows="1" placeholder="Share what's on your mind..."
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"
+        oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+    </div>
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3>⚡ Your Personalized Action Plan</h3>
+    <div class="modal-body" id="modalBody">Generating...</div>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:8000/api';
+let token = localStorage.getItem('token');
+let user = JSON.parse(localStorage.getItem('user') || 'null');
+let history = [], currentConvId = null, currentIntent = 'GENERAL';
+
+const phaseColors = [
+  'linear-gradient(135deg,#4c1d95,#5b21b6)',
+  'linear-gradient(135deg,#1e40af,#1d4ed8)',
+  'linear-gradient(135deg,#065f46,#047857)',
+  'linear-gradient(135deg,#92400e,#b45309)',
+];
+
+// Init
+if (user) {
+  document.getElementById('uName').textContent = user.name;
+  document.getElementById('uAvatar').textContent = user.name[0].toUpperCase();
+  document.getElementById('uPlan').textContent = user.is_premium ? '✦ Premium' : 'Free Plan';
+}
+
+// Load daily quote
+fetch(`${API}/quote`).then(r=>r.json()).then(d=>{
+  document.getElementById('quoteText').textContent = d.quote;
+}).catch(()=>{
+  document.getElementById('quoteText').textContent = '"Clarity comes from action, not from waiting."';
+});
+
+async function loadConversations() {
+  if (!token) return;
+  try {
+    const res = await fetch(`${API}/conversations`, {headers:{'Authorization':`Bearer ${token}`}});
+    if (!res.ok) return;
+    const convs = await res.json();
+    const list = document.getElementById('convList');
+    list.innerHTML = '';
+    convs.forEach(c => {
+      const el = document.createElement('div');
+      el.className = 'conv-item' + (c.id === currentConvId ? ' active' : '');
+      const intentClass = c.intent ? `intent-${c.intent}` : 'intent-GENERAL';
+      el.innerHTML = `
+        <div class="conv-title">${c.title}</div>
+        <div class="conv-meta">
+          ${c.clarity_score > 0 ? `<span class="conv-score">${c.clarity_score}/10</span>` : ''}
+        </div>`;
+      el.onclick = () => { currentConvId = c.id; loadConversations(); };
+      list.appendChild(el);
+    });
+  } catch {}
+}
+
+function newChat() {
+  currentConvId = null; history = []; currentIntent = 'GENERAL';
+  document.getElementById('chatArea').innerHTML = `
+    <div class="welcome" id="welcomeScreen">
+      <div class="welcome-icon">✦</div>
+      <h2>How can I help you today?</h2>
+      <p>I adapt to what you need — whether you're lost, seeking career direction, or looking for meaning.</p>
+      <div class="mode-cards">
+        <div class="mode-card" onclick="startWith('I feel confused and lost in life, I need help finding direction')">
+          <div class="mode-card-icon">🧭</div>
+          <div class="mode-card-title">I feel lost</div>
+          <div class="mode-card-desc">Find your direction and purpose</div>
+        </div>
+        <div class="mode-card" onclick="startWith('I need career guidance and a roadmap for my future')">
+          <div class="mode-card-icon">🚀</div>
+          <div class="mode-card-title">Career Guidance</div>
+          <div class="mode-card-desc">Get a personalized career roadmap</div>
+        </div>
+        <div class="mode-card" onclick="startWith('I feel stuck and unmotivated, I cant move forward')">
+          <div class="mode-card-icon">⚡</div>
+          <div class="mode-card-title">I feel stuck</div>
+          <div class="mode-card-desc">Break through what's holding you back</div>
+        </div>
+        <div class="mode-card" onclick="startWith('I want to find my purpose and meaning in life')">
+          <div class="mode-card-icon">🌟</div>
+          <div class="mode-card-title">Find My Purpose</div>
+          <div class="mode-card-desc">Discover your unique life mission</div>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('clarityVal').textContent = '—';
+  document.getElementById('apBtn').style.display = 'none';
+  document.getElementById('topTitle').textContent = 'ClarityAI Coach';
+  const badge = document.getElementById('modeBadge');
+  badge.style.display = 'none';
+  loadConversations();
+}
+
+function startWith(text) {
+  document.getElementById('userInput').value = text;
+  sendMessage();
+}
+
+function addMessage(role, text, roadmap) {
+  document.getElementById('welcomeScreen')?.remove();
+  const area = document.getElementById('chatArea');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg' + (role === 'user' ? ' user' : '');
+  const letter = role === 'user' ? (user ? user.name[0].toUpperCase() : 'U') : 'C';
+  const avClass = role === 'user' ? 'user-av' : 'ai-av';
+  const bubClass = role === 'user' ? 'user-bub' : 'ai-bub';
+
+  // Clean response text (remove roadmap block)
+  let displayText = text;
+  if (text.includes('ROADMAP_START')) {
+    displayText = text.split('ROADMAP_START')[0].trim();
+    const afterEnd = text.split('ROADMAP_END');
+    if (afterEnd[1]) displayText += ' ' + afterEnd[1].trim();
+  }
+
+  wrap.innerHTML = `<div class="av ${avClass}">${letter}</div><div class="bub ${bubClass}">${displayText}</div>`;
+
+  // Add roadmap visual if present
+  if (roadmap && roadmap.phases && roadmap.phases.length > 0) {
+    const roadmapEl = document.createElement('div');
+    roadmapEl.className = 'msg';
+    roadmapEl.innerHTML = `<div class="av ai-av">C</div>${buildRoadmapHTML(roadmap)}`;
+    area.appendChild(wrap);
+    area.appendChild(roadmapEl);
+    area.scrollTop = area.scrollHeight;
+    return;
+  }
+
+  area.appendChild(wrap);
+  area.scrollTop = area.scrollHeight;
+}
+
+function buildRoadmapHTML(roadmap) {
+  const phases = roadmap.phases.map((p, i) => `
+    <div class="rphase">
+      <div class="rphase-header" style="background:${phaseColors[i % phaseColors.length]}">
+        <span class="rphase-name">Phase ${i+1}: ${p.name}</span>
+        <span class="rphase-dur">${p.duration}</span>
+      </div>
+      <div class="rphase-actions">
+        ${p.actions.map(a => `<div class="rphase-action">${a}</div>`).join('')}
+      </div>
+    </div>`).join('');
+  return `
+    <div class="roadmap-card">
+      <div class="roadmap-title">🗺️ ${roadmap.title}</div>
+      <div class="roadmap-phases">${phases}</div>
+    </div>`;
+}
+
+function showTyping() {
+  document.getElementById('welcomeScreen')?.remove();
+  const area = document.getElementById('chatArea');
+  const el = document.createElement('div');
+  el.className = 'msg'; el.id = 'typing';
+  el.innerHTML = `<div class="av ai-av">C</div><div class="typing-bub"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  area.appendChild(el);
+  area.scrollTop = area.scrollHeight;
+}
+
+function removeTyping() { document.getElementById('typing')?.remove(); }
+
+function updateModeBadge(intent) {
+  const labels = {CAREER:'🚀 Career Mode', CONFUSED:'🧭 Clarity Mode',
+    PURPOSE:'🌟 Purpose Mode', STUCK:'⚡ Breakthrough Mode', GENERAL:'💬 General', MENTAL_CLARITY:'🧘 Clarity Mode'};
+  const badge = document.getElementById('modeBadge');
+  badge.textContent = labels[intent] || '💬 General';
+  badge.className = `mode-badge mode-${intent}`;
+  badge.style.display = 'block';
+}
+
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = ''; input.style.height = 'auto';
+  document.getElementById('sendBtn').disabled = true;
+  addMessage('user', text);
+  history.push({role:'user', content:text});
+  showTyping();
+
+  try {
+    const res = await fetch(`${API}/chat`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json', ...(token?{'Authorization':`Bearer ${token}`}:{})},
+      body: JSON.stringify({messages:history, conversation_id:currentConvId})
+    });
+
+    if (res.status === 403) {
+      removeTyping();
+      document.getElementById('limitBar').style.display = 'block';
+      document.getElementById('sendBtn').disabled = false;
+      return;
+    }
+
+    const data = await res.json();
+    removeTyping();
+    history.push({role:'assistant', content:data.response});
+    addMessage('assistant', data.response, data.roadmap);
+
+    if (data.conversation_id) currentConvId = data.conversation_id;
+    if (data.intent) { currentIntent = data.intent; updateModeBadge(data.intent); }
+    if (data.clarity_score > 0) {
+      document.getElementById('clarityVal').textContent = `${data.clarity_score}/10`;
+      document.getElementById('apBtn').style.display = 'block';
+    }
+    loadConversations();
+  } catch {
+    removeTyping();
+    addMessage('assistant', 'Something went wrong. Please make sure the backend is running.');
+  }
+  document.getElementById('sendBtn').disabled = false;
+  input.focus();
+}
+
+async function getActionPlan() {
+  if (!currentConvId) return;
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('modalBody').textContent = 'Generating your personalized action plan...';
+  try {
+    const res = await fetch(`${API}/action-plan`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+      body: JSON.stringify({conversation_id:currentConvId})
+    });
+    const data = await res.json();
+    document.getElementById('modalBody').textContent = data.action_plan;
+  } catch {
+    document.getElementById('modalBody').textContent = 'Failed to generate. Try again.';
+  }
+}
+
+function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+
+function logout() {
+  localStorage.removeItem('token'); localStorage.removeItem('user');
+  window.location.href = '/';
+}
+
+loadConversations();
+</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ClarityAI — Find Your Direction</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+    .page{width:100%;max-width:1100px;display:flex;gap:60px;align-items:center;}
+    .left{flex:1;}
+    .logo{display:flex;align-items:center;gap:12px;margin-bottom:32px;}
+    .logo-icon{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#a78bfa,#60a5fa);display:flex;align-items:center;justify-content:center;font-size:22px;}
+    .logo-text{font-size:24px;font-weight:700;color:#fff;}
+    .hero-tag{display:inline-block;font-size:12px;color:#a78bfa;background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.3);padding:5px 14px;border-radius:20px;margin-bottom:20px;}
+    h1{font-size:42px;font-weight:700;color:#fff;line-height:1.2;margin-bottom:16px;}
+    h1 span{background:linear-gradient(90deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .desc{font-size:15px;color:rgba(255,255,255,0.5);line-height:1.7;margin-bottom:32px;max-width:440px;}
+    .stats{display:flex;gap:32px;}
+    .stat-num{font-size:22px;font-weight:700;color:#fff;}
+    .stat-label{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px;}
+    .right{width:420px;flex-shrink:0;}
+    .card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:36px;}
+    .tabs{display:flex;background:rgba(255,255,255,0.05);border-radius:10px;padding:4px;margin-bottom:28px;}
+    .tab{flex:1;padding:8px;text-align:center;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;color:rgba(255,255,255,0.5);transition:all 0.2s;}
+    .tab.active{background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;}
+    .form-group{margin-bottom:18px;}
+    label{display:block;font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:6px;font-weight:500;}
+    input{width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px 16px;color:#fff;font-size:14px;outline:none;font-family:inherit;transition:border-color 0.2s;}
+    input:focus{border-color:rgba(167,139,250,0.6);}
+    input::placeholder{color:rgba(255,255,255,0.25);}
+    .btn{width:100%;padding:13px;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#2563eb);border:none;color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px;transition:opacity 0.2s;}
+    .btn:hover{opacity:0.88;}
+    .btn:disabled{opacity:0.5;cursor:not-allowed;}
+    .error{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;display:none;}
+    .success{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#86efac;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;display:none;}
+    .divider{text-align:center;color:rgba(255,255,255,0.2);font-size:13px;margin:20px 0;position:relative;}
+    .divider::before,.divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:rgba(255,255,255,0.1);}
+    .divider::before{left:0;} .divider::after{right:0;}
+    .guest-btn{width:100%;padding:11px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.6);font-size:14px;cursor:pointer;transition:all 0.2s;}
+    .guest-btn:hover{border-color:rgba(167,139,250,0.4);color:#a78bfa;}
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="left">
+    <div class="logo">
+      <div class="logo-icon">✦</div>
+      <span class="logo-text">ClarityAI</span>
+    </div>
+    <div class="hero-tag">✦ AI-powered life coaching</div>
+    <h1>Find your <span>clarity</span><br>and direction</h1>
+    <p class="desc">Talk to your personal AI coach. Discover your purpose, overcome confusion, and build a life that truly means something.</p>
+    <div class="stats">
+      <div class="stat"><div class="stat-num">2.4k+</div><div class="stat-label">Lives guided</div></div>
+      <div class="stat"><div class="stat-num">98%</div><div class="stat-label">Feel clearer</div></div>
+      <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">Always here</div></div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('login')">Sign In</div>
+        <div class="tab" onclick="switchTab('register')">Create Account</div>
+      </div>
+
+      <div id="errorMsg" class="error"></div>
+      <div id="successMsg" class="success"></div>
+
+      <!-- LOGIN -->
+      <div id="loginForm">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Your password" onkeydown="if(event.key==='Enter')login()"/>
+        </div>
+        <button class="btn" onclick="login()">Sign In</button>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="registerForm" style="display:none">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Abdul Rehman"/>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" placeholder="you@example.com"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Create a password" onkeydown="if(event.key==='Enter')register()"/>
+        </div>
+        <button class="btn" onclick="register()">Create Account</button>
+      </div>
+
+      <div class="divider">or</div>
+      <button class="guest-btn" onclick="guestMode()">Continue as Guest</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = 'http://127.0.0.1:8000/api';
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1)));
+    document.getElementById('loginForm').style.display = tab==='login' ? 'block' : 'none';
+    document.getElementById('registerForm').style.display = tab==='register' ? 'block' : 'none';
+    hideMessages();
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg; el.style.display = 'block';
+    document.getElementById('successMsg').style.display = 'none';
+  }
+
+  function showSuccess(msg) {
+    const el = document.getElementById('successMsg');
+    el.textContent = msg; el.style.display = 'block';
+    document.getElementById('errorMsg').style.display = 'none';
+  }
+
+  function hideMessages() {
+    document.getElementById('errorMsg').style.display = 'none';
+    document.getElementById('successMsg').style.display = 'none';
+  }
+
+  async function login() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    if (!email || !password) return showError('Please fill in all fields');
+    try {
+      const res = await fetch(`${API}/auth/login`, {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({email, password})
+      });
+      const data = await res.json();
+      if (!res.ok) return showError(data.detail || 'Login failed');
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify({name: data.name, email: data.email, is_premium: data.is_premium}));
+      window.location.href = '/dashboard';
+    } catch { showError('Cannot connect to server. Make sure backend is running.'); }
+  }
+
+  async function register() {
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+    if (!name || !email || !password) return showError('Please fill in all fields');
+    if (password.length < 6) return showError('Password must be at least 6 characters');
+    try {
+      const res = await fetch(`${API}/auth/register`, {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({name, email, password})
+      });
+      const data = await res.json();
+      if (!res.ok) return showError(data.detail || 'Registration failed');
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify({name: data.name, email: data.email, is_premium: data.is_premium}));
+      showSuccess('Account created! Redirecting...');
+      setTimeout(() => window.location.href = '/dashboard', 1000);
+    } catch { showError('Cannot connect to server.'); }
+  }
+
+  function guestMode() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/dashboard';
+  }
+
+  // Already logged in
+  if (localStorage.getItem('token')) window.location.href = '/dashboard';
+</script>
+</body>
+</html>
